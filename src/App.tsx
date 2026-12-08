@@ -1,27 +1,34 @@
-import React from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import Experience from './components/Experience';
 import Skills from './components/Skills';
 import Projects from './components/Projects';
-import Experience from './components/Experience';
 import Education from './components/Education';
+import About from './components/About';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import About from './components/About';
 
 function App() {
   return (
-    <div className="min-h-screen bg-gradient-main">
+    <>
+      <a
+        href="#experience"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-white"
+      >
+        Skip to content
+      </a>
       <Navbar />
-      <Hero />
-      <Experience />
-      <Skills />
-      <Projects />
-      <Education />
-      <About />
-      <Contact />
+      <main>
+        <Hero />
+        <Experience />
+        <Skills />
+        <Projects />
+        <Education />
+        <About />
+        <Contact />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }
 

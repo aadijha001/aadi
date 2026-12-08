@@ -1,165 +1,163 @@
-import React, { useState } from "react";
-import { Mail, MapPin, Phone } from "lucide-react";
-import emailjs from "emailjs-com";
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { CheckCircle2, Linkedin, Loader2, Mail, MapPin, Phone, Send, XCircle } from 'lucide-react';
+import emailjs from 'emailjs-com';
+import { profile } from '../data/portfolio';
+import { Reveal, SectionHeading } from './ui';
+
+type Status = { state: 'idle' | 'sending' | 'success' | 'error'; message: string };
+
+const emptyForm = { from_name: '', email: '', message: '', to_name: '' };
 
 const Contact = () => {
-  // State to store form data and submission status
-  const [formData, setFormData] = useState({
-    from_name: "",
-    email: "",
-    message: "",
-    to_name: "",
-  });
+  const [formData, setFormData] = useState(emptyForm);
+  const [status, setStatus] = useState<Status>({ state: 'idle', message: '' });
 
-  const [status, setStatus] = useState({
-    message: "",
-    check: false,
-  });
-
-  // Handle form data changes
-  const handleChange = (e: any) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle form submission
-  const handleSubmit = (e: any) => {
+  const clearStatusLater = () => setTimeout(() => setStatus({ state: 'idle', message: '' }), 8000);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (formData.email && formData.from_name && formData.message) {
-      // Using EmailJS to send email
-      emailjs
-        .send(
-          "service_ux90ab1", // Your EmailJS service ID
-          "template_vllsx88", // Your EmailJS template ID
-          formData,
-          "egxwzgyzYulrFTJ0P" // Your EmailJS user ID
-        )
-        .then(
-          (response) => {
-            setStatus({ message: "Message sent successfully!", check: true });
-            setFormData({ from_name: "", email: "", message: "", to_name: "" }); // Clear the form
-          },
-          (error) => {
-            setStatus({
-              message: "Failed to send message. Please try again later.",
-              check: false,
-            });
-          }
-          
-        );
-    } else
-      setStatus({
-        message: "Failed to send message. Please fill the form.",
-        check: false,
-      });
-      setTimeout(() => {
-        setStatus({
-          message: "",
-          check: false,
-        });; // Hide the message after 10 seconds
-      }, 10000);
+    if (!formData.email || !formData.from_name || !formData.message) {
+      setStatus({ state: 'error', message: 'Please fill in every field.' });
+      clearStatusLater();
+      return;
+    }
+    setStatus({ state: 'sending', message: '' });
+    try {
+      await emailjs.send('service_ux90ab1', 'template_vllsx88', formData, 'egxwzgyzYulrFTJ0P');
+      setStatus({ state: 'success', message: "Thanks! Your message is on its way — I'll get back to you soon." });
+      setFormData(emptyForm);
+    } catch {
+      setStatus({ state: 'error', message: 'Something went wrong. Please try again, or email me directly.' });
+    }
+    clearStatusLater();
   };
+
+  const channels = [
+    { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
+    { icon: Linkedin, label: 'LinkedIn', value: 'Connect with me', href: profile.linkedin },
+    { icon: Phone, label: 'Phone', value: profile.phone, href: profile.phoneHref },
+    { icon: MapPin, label: 'Location', value: profile.location },
+  ];
 
   return (
-    <section id="contact" className="py-20 bg-gradient section-fade-in">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-12">Contact Me</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <div>
-            <h3 className="text-xl font-semibold mb-6">Get in Touch</h3>
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4">
-                <Mail className="text-blue-600" size={20} />
-                <a href="mailto:jhanaaditya@gmail.com">jhanaaditya@gmail.com</a>
-              </div>
-              <div className="flex items-center space-x-4">
-                <Phone className="text-blue-600" size={20} />
-                <a href="tel:+916201920138">+91 620 1920 138</a>
-              </div>
-              <div className="flex items-center space-x-4">
-                <MapPin className="text-blue-600" size={20} />
-                <span>Bangalore, India</span>
-              </div>
-            </div>
-          </div>
+    <section id="contact" className="section bg-white/50 dark:bg-white/[0.015]">
+      <div className="container-page">
+        <SectionHeading
+          eyebrow="contact"
+          title="Let's build something together"
+          subtitle="Have a role, a project or just want to talk tech? My inbox is always open."
+        />
 
-          {/* Contact Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label
-                htmlFor="from_name"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Name
-              </label>
-              <input
-                type="text"
-                id="from_name"
-                name="from_name"
-                value={formData.from_name}
-                onChange={handleChange}
-                className="input-field"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="input-field"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="message"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={4}
-                value={formData.message}
-                onChange={handleChange}
-                className="input-field"
-              ></textarea>
-            </div>
-
-            <div className="justify-items-center">
-              <button
-                type="submit"
-                className="px-6 py-2 text-white bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg shadow-md hover:from-purple-600 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200"
-              >
-                Send Message
-              </button>
-
-              {/* Display status message */}
-              {status && (
-                <p
-                  className={
-                    "text-center mt-4 " +
-                    (status.check ? "text-green-700" : "text-gray-700")
-                  }
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
+          <Reveal className="space-y-3">
+            {channels.map(({ icon: Icon, label, value, href }) => {
+              const content = (
+                <>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+                    <Icon size={20} />
+                  </span>
+                  <span>
+                    <span className="block text-xs uppercase tracking-wider text-slate-500">{label}</span>
+                    <span className="block font-medium text-slate-900 dark:text-white">{value}</span>
+                  </span>
+                </>
+              );
+              return href ? (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith('http') ? '_blank' : undefined}
+                  rel="noreferrer"
+                  className="card card-hover flex items-center gap-4 p-4"
                 >
-                  {status.message}
+                  {content}
+                </a>
+              ) : (
+                <div key={label} className="card flex items-center gap-4 p-4">
+                  {content}
+                </div>
+              );
+            })}
+          </Reveal>
+
+          <Reveal delay={100}>
+            <form onSubmit={handleSubmit} className="card space-y-5 p-6 sm:p-8" noValidate>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="from_name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Name
+                  </label>
+                  <input
+                    id="from_name"
+                    name="from_name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Jane Doe"
+                    required
+                    value={formData.from_name}
+                    onChange={handleChange}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="jane@company.com"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={5}
+                  placeholder="Tell me about your project or role…"
+                  required
+                  value={formData.message}
+                  onChange={handleChange}
+                  className="input-field resize-y"
+                />
+              </div>
+
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <button type="submit" className="btn-primary disabled:opacity-60" disabled={status.state === 'sending'}>
+                  {status.state === 'sending' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                  {status.state === 'sending' ? 'Sending…' : 'Send message'}
+                </button>
+
+                <p role="status" aria-live="polite" className="text-sm">
+                  {status.state === 'success' && (
+                    <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 size={16} /> {status.message}
+                    </span>
+                  )}
+                  {status.state === 'error' && (
+                    <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                      <XCircle size={16} /> {status.message}
+                    </span>
+                  )}
                 </p>
-              )}
-            </div>
-          </form>
+              </div>
+            </form>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -1,63 +1,33 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from 'react';
 
-const TypingEffect = () => {
-  const strings = [
-    "Exploring new technologies.",
-    "Building scalable applications.",
-    "Passionate about innovation.",
-  ];
-
-  const [text, setText] = useState("");
-  const [index, setIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+const TypingEffect = ({ strings }: { strings: string[] }) => {
+  const [text, setText] = useState('');
   const [loop, setLoop] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-  const typingSpeed = isDeleting ? 50 : 150;
-
-  const ref = useRef(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.1 }
-    );
+    const current = strings[loop % strings.length];
+    let delay = isDeleting ? 35 : 75;
 
-    if (ref.current) observer.observe(ref.current);
+    if (!isDeleting && text === current) delay = 1600;
+    else if (isDeleting && text === '') delay = 300;
 
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const handleTyping = () => {
-      const currentString = strings[loop % strings.length];
-
-      if (isDeleting) {
-        setText((prev) => prev.slice(0, prev.length - 1));
-      } else {
-        setText((prev) => currentString.slice(0, prev.length + 1));
-      }
-
-      if (!isDeleting && text === currentString) {
-        setTimeout(() => setIsDeleting(true), 1000);
-      } else if (isDeleting && text === "") {
+    const timer = setTimeout(() => {
+      if (!isDeleting && text === current) setIsDeleting(true);
+      else if (isDeleting && text === '') {
         setIsDeleting(false);
-        setLoop((prev) => prev + 1);
-      }
-    };
+        setLoop((l) => l + 1);
+      } else setText(isDeleting ? current.slice(0, text.length - 1) : current.slice(0, text.length + 1));
+    }, delay);
 
-    const timer = setTimeout(handleTyping, typingSpeed);
     return () => clearTimeout(timer);
-  }, [text, isDeleting, loop, strings, typingSpeed, isVisible]);
+  }, [text, isDeleting, loop, strings]);
 
   return (
-    <div ref={ref} className="text-2xl text-gray-800 font-mono">
-      <span>{text}</span>
-      <span className="animate-blink">|</span>
-    </div>
+    <p className="font-mono text-base text-slate-700 dark:text-slate-300 sm:text-lg" aria-live="off">
+      <span className="text-emerald-600 dark:text-emerald-400">$</span> {text}
+      <span className="ml-0.5 inline-block h-5 w-2 translate-y-1 animate-blink bg-indigo-500" aria-hidden />
+    </p>
   );
 };
 

@@ -1,55 +1,54 @@
-import React from 'react';
-import { Code2, Database, Globe } from 'lucide-react';
+import { aboutLines, interests } from '../data/portfolio';
+import { Reveal, SectionHeading } from './ui';
 
-const About = () => {
-  const skills = [
-    {
-      icon: <Code2 size={24} />,
-      title: 'Frontend Development',
-      description: 'Angular, React, TypeScript, Tailwind CSS',
-    },
-    {
-      icon: <Database size={24} />,
-      title: 'Backend Development',
-      description: 'Node.js, Express, MongoDB',
-    },
-    {
-      icon: <Globe size={24} />,
-      title: 'Web Technologies',
-      description: 'REST APIs, GraphQL, WebSockets',
-    },
-  ];
+const About = () => (
+  <section id="about" className="section">
+    <div className="container-page">
+      <SectionHeading eyebrow="about" title="Beyond the code" />
 
-  return (
-    <section id="about" className="py-20 bg-gradient section-fade-in">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-12">About Me</h2>
-        <div className="text-gray-800 mb-4">
-            <p className="text-xl font-semibold">Love you ask :) Mountains I hear</p>
-            <p className="text-lg font-thin text-right">Fear you say :( Horror movie I Remember</p>
-            <p className="text-2xl font-medium italic text-center" style={{ fontFamily: "'Dancing Script', cursive" }}>
-              Peace you say :) Illusion it is
-            </p>
-            <p className="text-lg font-medium">Always trying to learn new moves like Queen's gambit...........</p>
-            <p className="text-xl font-bold">Hard you say didn't tried enough I feel</p>
-            <p className="text-base font-semibold text-right">So, yeah love travelling yet hate to travel.</p><br />
-            <p className="text-lg font-normal text-center">Anything didn't go as planned :( what I do sit and start writing and studying stuffs "REBUILD IT"</p>
-        </div>
-        {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {skills.map((skill, index) => (
-            <div
-              key={index}
-              className="cards p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow"
-            >
-              <div className="text-blue-600 mb-4">{skill.icon}</div>
-              <h3 className="text-xl font-semibold mb-2">{skill.title}</h3>
-              <p className="text-gray-600">{skill.description}</p>
-            </div>
-          ))}
-        </div> */}
+      <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+        <Reveal className="card overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-white/10">
+            <span className="h-3 w-3 rounded-full bg-red-400" />
+            <span className="h-3 w-3 rounded-full bg-amber-400" />
+            <span className="h-3 w-3 rounded-full bg-emerald-400" />
+            <span className="ml-3 font-mono text-xs text-slate-500">~/aadi/philosophy.md</span>
+          </div>
+          <ol className="space-y-2 p-6 font-mono text-sm leading-relaxed sm:text-base">
+            {aboutLines.map((line, i) => (
+              <li key={i} className="flex gap-4">
+                <span className="w-5 shrink-0 select-none text-right text-slate-400 dark:text-slate-600">{i + 1}</span>
+                <span
+                  className={
+                    i === aboutLines.length - 1
+                      ? 'font-semibold text-indigo-600 dark:text-indigo-400'
+                      : 'text-slate-700 dark:text-slate-300'
+                  }
+                >
+                  {line}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+
+        <Reveal delay={100} className="card p-6">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">When I'm not coding</h3>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            You'll probably find me looking up at the night sky, plotting a chess opening, or planning the next trip to the
+            mountains.
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {interests.map((it) => (
+              <li key={it} className="chip">
+                {it}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default About;

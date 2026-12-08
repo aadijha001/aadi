@@ -1,54 +1,28 @@
-import React from "react";
-import { Github, Linkedin, Mail, Twitter, Phone } from "lucide-react";
+import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
+import { profile } from '../data/portfolio';
 
-const Footer = () => {
-  return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="mb-6 md:mb-0">
-            <p className="text-gray-400">
-              © 2025 Aaditya Jha. All rights reserved.
-            </p>
-          </div>
-          <div className="flex space-x-6">
-            <a
-              href="https://github.com/aadijha001"
-              target="_blank"
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              <Github size={20} />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/aaditya-jha-67baab219/"
-              target="_blank"
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              <Linkedin size={20} />
-            </a>
-            <a
-              href="mailto:jhanaaditya@gmail.com"
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              <Mail size={20} />
-            </a>
-            <a
-              href="tel:+916201920138"
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              <Phone size={20} />
-            </a>
-            {/* <a
-              href="#"
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              <Twitter size={20} />
-            </a> */}
-          </div>
-        </div>
+const Footer = () => (
+  <footer className="border-t border-slate-200 py-10 dark:border-white/10">
+    <div className="container-page flex flex-col items-center justify-between gap-6 sm:flex-row">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
+        © {new Date().getFullYear()} {profile.name}. All rights reserved.
+      </p>
+      <div className="flex items-center gap-2">
+        <a href={profile.github} target="_blank" rel="noreferrer" className="icon-btn" aria-label="GitHub">
+          <Github size={18} />
+        </a>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer" className="icon-btn" aria-label="LinkedIn">
+          <Linkedin size={18} />
+        </a>
+        <a href={`mailto:${profile.email}`} className="icon-btn" aria-label="Email">
+          <Mail size={18} />
+        </a>
+        <a href="#top" className="icon-btn" aria-label="Back to top">
+          <ArrowUp size={18} />
+        </a>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
 
 export default Footer;
